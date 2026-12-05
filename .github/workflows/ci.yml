@@ -72,6 +72,8 @@ jobs:
         with:
           service: ${{ matrix.service }}
           node-version: '22'
+          use-database: ${{ !contains(fromJSON('["frontend", "gateway"]'), matrix.service) }}
+          database: ${{ matrix.service == 'frontend' && '' || format('{0}_test', matrix.service) }}
 
   ci-gate:
     name: CI Gate Passed

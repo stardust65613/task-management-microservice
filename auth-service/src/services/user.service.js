@@ -6,18 +6,22 @@ const bcrypt = require("bcrypt");
 const GetUserInformation = async (id) => {
     const info = await userRepository.findById(id);
 
+    if (!info) {
+        return null;
+    }
+
     const { username, avatar, createdAt, email, isActive } = info;
 
-    public_info = {
+    const public_info = {
         username,
         avatar,
         createdAt,
         email,
         isActive,
-    }
+    };
 
     return public_info;
-}
+};
 
 const GetUserInfoByEmail = async (s_email) => {
     const info = await userRepository.findByEmail(s_email);
@@ -141,21 +145,45 @@ const DeleteUser = async (userId) => {
 };
 
 const ChangePassword = async (id, data) => {
-    const { password } = data;
+    if (!id) {
+        throw new Error("User id is required");
+    }
 
-    if (!password){
-        throw new Error("Password must not be null.")
+    if (!data) {
+        throw new Error("Password data is required");
+    }
+
+    const { currentPassword, newPassword } = data;
+
+    if (!currentPassword || !newPassword) {
+        throw new Error("Current password and new password are required");
+    }
+
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9\s])\S{8,}$/;
+
+    if (!passwordRegex.test(newPassword)) {
+        throw new Error(
+            "Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, and one special character"
+        );
     }
 
     const user = await userRepository.findById(id);
-
-    const hashedPassword = await bcrypt.hash(password, 9);
 
     if (!user) {
         throw new Error("User not found");
     }
 
-    return await userRepository.updateUser(id, { password: hashedPassword, });
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+
+    if (!isMatch) {
+        throw new Error("Current password is incorrect");
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 9);
+
+    return await userRepository.updateUser(id, {
+        password: hashedPassword,
+    });
 };
 
 const GetUserDashboardStatistics = async (userId) => {
