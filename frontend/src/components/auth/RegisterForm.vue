@@ -1,11 +1,13 @@
 <script setup>
 import { ref } from "vue";
+import { useRouter } from "vue-router";
 import AuthInput from "./AuthInput.vue";
 import AuthButton from "./AuthButton.vue";
 import { register } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth.store";
 
 const authStore = useAuthStore();
+const router = useRouter();
 
 const form = ref({
   username: "",
@@ -28,6 +30,10 @@ const handleRegister = async () => {
       email: form.value.email,
       password: form.value.password,
     });
+
+    alert("Register successful");
+
+    router.push("/auth/login");
   } catch (error) {
     alert(error.response?.data?.message || "Register failed");
   }
