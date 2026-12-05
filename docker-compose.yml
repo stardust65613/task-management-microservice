@@ -110,7 +110,9 @@ services:
       - /app/node_modules
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: development
     command: npm run dev -- --host 0.0.0.0
     depends_on:
     - auth-service
