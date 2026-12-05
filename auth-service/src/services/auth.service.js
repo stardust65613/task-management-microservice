@@ -2,11 +2,19 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const userRepository = require("../repositories/user.repository");
 
+const isValidPassword = (password) => {
+    return /^(?=.*[a-z])(?=.*[A-Z])(?=.*[^a-zA-Z0-9\s])\S{8,}$/.test(password);
+};
+
 const register = async (data) => {
     const { email, username, password } = data;
 
-    if( !email || !username || !password){
+    if (!email || !username || !password) {
         throw new Error("Missing required fields");
+    }
+
+    if (!isValidPassword(password)) {
+        throw new Error("Password must be at least 8 characters long and contain at least one uppercase letter, one lowercase letter, and one special character");
     }
 
     const existingUser = await userRepository.findByEmail(email);
@@ -29,14 +37,18 @@ const register = async (data) => {
         password: hashedPassword,
     });
 
-    return user; 
-}
+    return user;
+};
 
 const login = async (data) => {
     const { email, password } = data;
 
-    if( !email || !password){
+    if (!email || !password) {
         throw new Error("Missing required fields");
+    }
+
+    if (!isValidPassword(password)) {
+        throw new Error("Invalid email or password");
     }
 
     const user = await userRepository.findByEmail(email);
@@ -45,13 +57,10 @@ const login = async (data) => {
         throw new Error("Invalid email or password");
     }
 
-    const isMatch = await bcrypt.compare(
-        password,
-        user.password
-    );
+    const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
-        throw new Error("Invalid password");
+        throw new Error("Invalid email or password");
     }
 
     const accessToken = jwt.sign(
