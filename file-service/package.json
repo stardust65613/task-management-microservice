@@ -7,6 +7,8 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "test": "jest",
+    "test:unit": "jest tests/unit",
+    "test:integration": "dotenv -e .env.test -- jest tests/integration --runInBand",
     "test:coverage": "jest --coverage"
   },
   "keywords": [],
@@ -30,6 +32,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
+    "dotenv-cli": "^11.1.0",
     "eslint": "^10.7.0",
     "jest": "^30.5.2",
     "nodemon": "^3.1.14",
